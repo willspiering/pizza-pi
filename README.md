@@ -19,61 +19,50 @@ You can save multiple pizza configurations and compare them side by side. Finall
 
 ## Features Worth Mentioning
 
-- It's a PWA with offline support, so you can calculate pizza value even when your WiFi is down
-- Works on iOS, Android, and regular old web browsers
-- You can install it on your phone like a real app (complete with a fancy install prompt)
-- Your saved pizza configs stick around in localStorage, so your pizza research is never lost
-- Responsive design that works whether you're on your phone or laptop
-- Built with vanilla React - no crazy state management libraries or unnecessary complexity
+- The pizza on screen is drawn to scale against a ruler, so a 10-inch looks small next to an 18-inch. Bigger pizzas get more toppings, and the slices you pick get cut into it.
+- Saved pizzas are ranked by price per square inch, with the best deal marked and how much more the others cost. You can name them and edit them.
+- It remembers your last inputs, and points you to the field that's missing when the numbers can't add up yet.
+- It's a PWA with offline support, so you can calculate pizza value even when your WiFi is down. The fonts are bundled too.
+- Everything stays in your browser's localStorage. Pizzas saved by the old version carry over.
 
 ## The Tech Stack (For the Nerds)
 
-- React 18 with TypeScript (because I like knowing what type my pizza variables are)
-- Vite (blazingly fast dev server and optimized builds)
-- Styled Components (for that CSS-in-JS goodness)
-- Service Workers via vite-plugin-pwa (for the offline pizza calculations you never knew you needed)
-- PWABuilder web components (`@pwabuilder/pwainstall` & `@pwabuilder/pwaupdate`) for easy app installation
-- LocalStorage API (your browser remembers your pizza preferences)
+- Solid 2 with TypeScript
+- [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/solid`) for the number fields, slider, slice picker, buttons and toasts
+- Vite and vite-plugin-pwa (Workbox) for the build and the offline service worker
+- Vitest for the math, Playwright and axe for the app
+
+The math lives in `src/math.ts` and is tested in `src/math.test.ts`. It's the same math as before, with `Math.PI` instead of 3.14.
 
 ## Getting Started
 
-You'll need Node.js (v18 or higher) and either Yarn or npm installed.
-
-### Installation
+You'll need [Bun](https://bun.sh).
 
 ```bash
-# Clone it
-git clone https://github.com/yourusername/pizza-pi.git
-
-# Go there
-cd pizza-pi
-
-# Install the things
-yarn install
+bun install
+bun run dev        # http://127.0.0.1:5173
 ```
-
-### Running It Locally
-
-```bash
-yarn dev
-```
-
-Head to [http://localhost:3000](http://localhost:3000) and start calculating. Vite's hot module replacement means your changes appear instantly.
 
 ### Building for Production
 
 ```bash
-yarn build
+bun run build      # type check, then build to dist/
+bun run preview
 ```
-
-Spits out a production-ready build in the `dist` folder. Includes TypeScript type checking before building.
 
 ## Available Scripts
 
-- `yarn dev` - Development mode with Vite's blazing fast HMR
-- `yarn build` - Production build with TypeScript type checking
-- `yarn preview` - Preview production build locally
-- `yarn type-check` - Run TypeScript type checking without building
+- `bun run dev` - Development server
+- `bun run build` - Type check and production build
+- `bun run preview` - Serve the production build
+- `bun run typecheck` - Type check only
+- `bun run test` - Unit tests (Vitest)
+- `bun run e2e` - End-to-end and accessibility tests (Playwright, against the build: run `bun run build` first; `bunx playwright install chromium` once)
+- `bun run icons` - Redraw the PNG icons from `public/favicon.svg`
+
+## Fonts
+
+Lilita One and Nunito, both under the SIL Open Font License, self-hosted from Fontsource.
 
 ## Deployment
 
