@@ -4,7 +4,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "24"
+  NODE_VERSION = "26"
   BUN_VERSION = "1.4.5"
 
 # A single-page app: unknown paths get the app. Real files are served first.
