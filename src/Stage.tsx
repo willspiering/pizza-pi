@@ -3,6 +3,7 @@
 // the slices runs a knife through it and pulls the slices apart.
 import { For, Show, createEffect, createMemo, createSignal, onSettled } from "solid-js"
 import { PizzaArt } from "./PizzaArt"
+import { CUTS } from "./options"
 import { Spring, backOut, easeOut, kick, onFrame, reduced } from "./motion"
 import { type Topping, fits, toppings } from "./toppings"
 
@@ -151,7 +152,7 @@ export function Stage(props: Props) {
     tick()
     const knife = Math.min(1, cut.t / 0.55)
     const part = Math.max(0, Math.min(1, (cut.t - 0.35) / 0.65))
-    return { n: cut.n, knife: easeOut(knife), part, opacity: cut.n > 1 ? 1 - part * 0.45 : 0 }
+    return { n: cut.n, knife: easeOut(knife), part, streak: cut.n > 1 && cut.t < 1 ? 1 - part : 0 }
   }
   const lead = () => (tick(), pies().find((p) => p.alive))
 
@@ -182,9 +183,10 @@ export function Stage(props: Props) {
                 <PizzaArt
                   size={size()}
                   slices={cutState().n}
-                  gap={cutState().n > 1 ? size() * 0.028 * backOut(cutState().part) : 0}
+                  cuts={CUTS}
+                  part={cutState().part}
                   knife={cutState().knife}
-                  knifeOpacity={cutState().opacity}
+                  streak={cutState().streak}
                   scale={scale}
                 />
               </g>

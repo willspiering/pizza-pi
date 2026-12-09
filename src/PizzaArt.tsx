@@ -1,18 +1,25 @@
 // One pizza, drawn in inches around its center, cut into slices.
 import { For, Show, createMemo, createUniqueId } from "solid-js"
+import { backOut } from "./motion"
 import { type Topping, crustOf, fits, saucePath, sauceOf, slicesUnder, toppings } from "./toppings"
 
 const INK = "#2a1610"
+const GROOVE = "#e09b1c"
+
+/** How a cut pizza shows its slices. */
+export type Cuts = "parted" | "scored" | "lifted"
 
 type Props = {
   /** Diameter in inches. */
   size: number
   slices: number
-  /** How far the slices have pulled apart, in inches. */
-  gap?: number
+  cuts?: Cuts
+  /** How far the slices have come apart after a cut, 0 to 1. */
+  part?: number
   /** How far the knife has run, 0 to 1. */
   knife?: number
-  knifeOpacity?: number
+  /** The knife's streak, 1 while it cuts, fading to 0. */
+  streak?: number
   /** Thicker outlines for small drawings. */
   ink?: number
   /** How big each topping is drawn, 0 to about 1.1, while it pops in. Without it, toppings that fit are shown. */
@@ -52,9 +59,26 @@ export function PizzaArt(props: Props) {
         tops: all.filter((t) => slicesUnder(t, n).includes(k)),
         from: a0,
         to: a1,
+        lifted: n > 1 && k === Math.floor(0.375 * n) % n,
       }
     })
   })
+
+  const cuts = () => props.cuts ?? "scored"
+  const offset = (w: { lifted: boolean; n: number }) => {
+    if (w.n === 1) return 0
+    const p = backOut(props.part ?? 1)
+    if (cuts() === "parted") return props.size * 0.022 * p
+    if (cuts() === "lifted" && w.lifted) return (crust() + 0.55) * p
+    return 0
+  }
+  /** A lifted slice and the gap it leaves get an outline; every other cut is a groove in the cheese. */
+  const inked = (w: { k: number; n: number; lifted: boolean }, side: -1 | 1) => {
+    if (cuts() !== "lifted" || (props.part ?? 1) < 0.05) return false
+    const other = (((w.k + side) % w.n) + w.n) % w.n
+    return w.lifted || other === Math.floor(0.375 * w.n) % w.n
+  }
+  const edge = (a: number) => `M0 0L${(r() * Math.sin(a)).toFixed(3)} ${(-r() * Math.cos(a)).toFixed(3)}`
 
   const specks = createMemo(() => SPECKS.slice(0, Math.round((Math.PI * props.size) / 0.9)))
 
@@ -66,7 +90,6 @@ export function PizzaArt(props: Props) {
 
   return (
     <g class="pizza">
-      <circle cx={0.35 * ink()} cy={0.45 * ink()} r={r() + 0.05} fill={INK} />
       <defs>
         <For each={wedges()}>
           {(w) => (
@@ -80,8 +103,9 @@ export function PizzaArt(props: Props) {
       </defs>
       <For each={wedges()}>
         {(w) => (
-          <g transform={`translate(${(w.dx * (props.gap ?? 0)).toFixed(3)} ${(w.dy * (props.gap ?? 0)).toFixed(3)})`}>
+          <g transform={`translate(${(w.dx * offset(w)).toFixed(3)} ${(w.dy * offset(w)).toFixed(3)})`}>
             <g clip-path={w.clip ? `url(#${id}-${w.n}-${w.k})` : undefined}>
+              <circle cx={0.35 * ink()} cy={0.45 * ink()} r={r() + 0.05} fill={INK} />
               <circle r={r()} fill="#f0a94c" stroke={INK} stroke-width={0.3 * ink()} />
               <circle r={r() - crust() * 0.45} fill="none" stroke="#f8c97a" stroke-width={crust() * 0.32} opacity="0.8" />
               <For each={specks().filter((s) => s.a >= w.from && s.a < w.to)}>
@@ -107,25 +131,37 @@ export function PizzaArt(props: Props) {
                   </g>
                 )}
               </For>
+              <Show when={w.n > 1}>
+                <For each={[w.from, w.to]}>
+                  {(a, i) => (
+                    <path
+                      d={edge(a)}
+                      fill="none"
+                      stroke={inked(w, i() === 0 ? -1 : 1) ? INK : GROOVE}
+                      stroke-width={(inked(w, i() === 0 ? -1 : 1) ? 0.34 : 0.14) * ink()}
+                    />
+                  )}
+                </For>
+              </Show>
             </g>
           </g>
         )}
       </For>
-      <For each={knives()}>
+      <For each={(props.streak ?? 0) > 0 ? knives() : []}>
         {(a) => (
           <line
             class="knife"
             x1="0"
             y1="0"
-            x2={((r() + 0.1) * Math.sin(a)).toFixed(3)}
-            y2={(-(r() + 0.1) * Math.cos(a)).toFixed(3)}
-            stroke={INK}
-            stroke-width={0.26 * ink()}
+            x2={((r() - 0.1) * Math.sin(a)).toFixed(3)}
+            y2={(-(r() - 0.1) * Math.cos(a)).toFixed(3)}
+            stroke="#fffaf0"
+            stroke-width={0.2 * ink()}
             stroke-linecap="round"
             pathLength="1"
             stroke-dasharray="1 1"
             stroke-dashoffset={1 - (props.knife ?? 1)}
-            opacity={props.knifeOpacity ?? 0.6}
+            opacity={props.streak ?? 0}
           />
         )}
       </For>

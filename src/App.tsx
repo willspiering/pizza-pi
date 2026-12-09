@@ -31,6 +31,7 @@ import {
   totals,
 } from "./math"
 import { reduced } from "./motion"
+import { CUTS, HEAD } from "./options"
 import { type Build, loadBuilds, loadDraft, saveBuilds, saveDraft } from "./storage"
 
 const SLICE_PICKS = ["4", "6", "8", "12"]
@@ -157,12 +158,9 @@ export function App() {
   return (
     <>
       <header class="top">
-        <h1 class="title">
-          <a class="brand" href="./">
-            <Logo />
-            <span>Pizza Pi</span>
-          </a>
-        </h1>
+        <Show when={HEAD !== "card"}>
+          <Brand />
+        </Show>
         <Show when={installable()}>
           <Button class="install" onClick={() => promptInstall()}>
             Install
@@ -172,6 +170,9 @@ export function App() {
 
       <main class="app">
         <section class="table" aria-label="Your pizza">
+          <Show when={HEAD === "card"}>
+            <Brand />
+          </Show>
           <Stage size={stageSize()} count={stageCount()} slices={stageSlices()} label={caption()} />
           <p class="cap" aria-hidden="true">
             {caption()}
@@ -389,7 +390,7 @@ export function App() {
                     onAnimationEnd={() => setFlash(null)}
                   >
                     <svg class="thumb" viewBox={thumbView(row().b.size)} aria-hidden="true">
-                      <PizzaArt size={row().b.size} slices={row().b.slices} gap={0} knife={1} knifeOpacity={1} ink={2.4} />
+                      <PizzaArt size={row().b.size} slices={row().b.slices} cuts={CUTS} ink={2.4} />
                     </svg>
                     <div class="meta">
                       <div class="name-row">
@@ -449,4 +450,15 @@ export function App() {
 function thumbView(size: number) {
   const v = 18 + size * 0.55
   return `${-v / 2} ${-v / 2} ${v} ${v}`
+}
+
+function Brand() {
+  return (
+    <h1 class="title">
+      <a class="brand" href="./">
+        <Logo />
+        <span>Pizza Pi</span>
+      </a>
+    </h1>
+  )
 }
