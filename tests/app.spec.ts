@@ -155,11 +155,16 @@ test.describe("focus", () => {
     expect(seen.length).toBeGreaterThan(6)
   })
 
-  test("Edit moves focus to the form", async ({ page }) => {
+  test("Edit moves focus to the form without opening the keyboard", async ({ page }) => {
     await put(page, price(page), 16)
     await page.getByLabel("Name").fill("Large")
     await page.getByRole("button", { name: "Save" }).click()
     await page.getByRole("button", { name: "Edit Large" }).click()
+    const note = page.getByText("Editing “Large”")
+    await expect(note).toBeFocused()
+    await expect(page.getByRole("textbox")).not.toHaveCount(0)
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("INPUT")
+    await page.keyboard.press("Tab")
     await expect(size(page)).toBeFocused()
   })
 
@@ -214,3 +219,21 @@ test("an old saved pizza over the limits says what the limit is", async ({ page 
   await expect(page.getByText("Sizes go up to 36 inches").first()).toBeVisible()
   await expect(page.getByText("Add a size")).toHaveCount(0)
 })
+
+for (const width of [320, 360, 390]) {
+  test(`a two-digit pizza count and its total fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    const pizzas = page.getByRole("textbox", { name: "Pizzas" })
+    await put(page, pizzas, 12)
+    await expect(pizzas).toHaveValue("12")
+    const fits = await pizzas.evaluate((el: HTMLInputElement) => el.scrollWidth <= el.clientWidth && el.clientWidth >= 40)
+    expect(fits).toBe(true)
+    await put(page, price(page), 16)
+    const bar = results(page)
+    await expect(bar.getByText("$192.00")).toBeVisible()
+    expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const box = (await bar.getByText("$192.00").boundingBox())!
+    const barBox = (await bar.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(barBox.x + barBox.width)
+  })
+}

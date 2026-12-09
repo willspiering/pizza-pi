@@ -106,7 +106,9 @@ export function Stage(props: Props) {
     () => [props.size, props.count, props.slices] as const,
     ([size, count, slices]) => {
       const lay = layout(count, size)
-      cam.target = Math.max(TABLE, lay.w * 1.06, lay.h * 1.06 + size * 0.14)
+      // More rows need more headroom for the size label above the first one.
+      const rows = Math.round(lay.h / (size * 1.1))
+      cam.target = Math.max(TABLE, lay.w * 1.06, lay.h * 1.06 + size * (rows > 1 ? 0.32 : 0.14))
       const first = pies().length === 0
       const alive = pies().filter((p) => p.alive)
       const next = [...pies()]

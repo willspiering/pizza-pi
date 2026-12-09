@@ -91,6 +91,8 @@ export function App() {
 
   const editButtons = new Map<string, HTMLButtonElement>()
   let savedHeading: HTMLHeadingElement | undefined
+  let editingNote: HTMLParagraphElement | undefined
+  const editingName = () => builds().find((b) => b.id === editing())?.name
 
   const draft = createMemo<Draft>(() => ({ size: size(), price: price(), count: count(), slices: slices() }))
   const gap = createMemo(() => missing(draft()))
@@ -150,7 +152,8 @@ export function App() {
     setName(b.name)
     setEditing(b.id)
     flush()
-    controllers.size.focus()
+    // Focus the note, not a field: a field would open the keyboard on a phone.
+    editingNote?.focus()
   }
 
   const cancel = () => {
@@ -215,6 +218,13 @@ export function App() {
 
         <section class="panel" aria-label="Pizza details">
           <form onSubmit={onSubmit} onKeyDown={onKeyDown} novalidate>
+            <Show when={editingName()}>
+              {(n) => (
+                <p class="editing-note" tabindex="-1" ref={(el) => (editingNote = el)}>
+                  Editing “{n()}”
+                </p>
+              )}
+            </Show>
             <Field class="f size" invalid={gap() === "size" ? true : undefined}>
               <FieldLabel>Size</FieldLabel>
               <NumberInput
