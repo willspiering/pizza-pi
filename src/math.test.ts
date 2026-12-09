@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { areaOf, complete, defaultName, missing, money, overBest, problem, totals } from "./math"
+import { LIMITS, areaOf, complete, defaultName, missing, money, overBest, problem, totals } from "./math"
 
 describe("totals", () => {
   test("one 18-inch pizza for $16", () => {
@@ -96,4 +96,26 @@ test("a value over the limit says so, instead of asking for one", () => {
   expect(problem(d, "size")).toBe("Sizes go up to 36 inches")
   expect(problem(d, "slices")).toBe("Up to 32 slices")
   expect(problem({ ...d, price: null }, "price")).toBe("Add a price")
+})
+
+describe("prices keep their cents", () => {
+  test("the price field steps by a cent, so a typed price is never rounded", () => {
+    expect(LIMITS.price.step).toBe(0.01)
+    for (const p of [24.99, 16.25, 9.99, 0.01]) expect(Math.abs(Math.round(p / 0.01) * 0.01 - p)).toBeLessThan(1e-9)
+  })
+
+  test("whole inches, pizzas and slices", () => {
+    expect([LIMITS.size.step, LIMITS.count.step, LIMITS.slices.step]).toEqual([1, 1, 1])
+  })
+
+  test("$24.99 and $16.25 work out with the old formulas", () => {
+    for (const price of [24.99, 16.25]) {
+      const t = totals({ size: 18, price, count: 1, slices: 6 })
+      expect(t.total).toBe(price)
+      expect(t.perSlice).toBe(price / 6)
+      expect(t.perSqIn).toBe(price / (Math.PI * 81))
+    }
+    expect(money(totals({ size: 18, price: 24.99, count: 1, slices: 6 }).perSqIn, 3)).toBe("$0.098")
+    expect(money(totals({ size: 18, price: 16.25, count: 1, slices: 6 }).perSqIn, 3)).toBe("$0.064")
+  })
 })

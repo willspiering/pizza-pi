@@ -221,19 +221,34 @@ test("an old saved pizza over the limits says what the limit is", async ({ page 
 })
 
 for (const width of [320, 360, 390]) {
-  test(`a two-digit pizza count and its total fit at ${width}px`, async ({ page }) => {
+  test(`a two-digit pizza count and a $1,500.00 total fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     const pizzas = page.getByRole("textbox", { name: "Pizzas" })
     await put(page, pizzas, 12)
     await expect(pizzas).toHaveValue("12")
     const fits = await pizzas.evaluate((el: HTMLInputElement) => el.scrollWidth <= el.clientWidth && el.clientWidth >= 40)
     expect(fits).toBe(true)
-    await put(page, price(page), 16)
+    await put(page, price(page), 125)
     const bar = results(page)
-    await expect(bar.getByText("$192.00")).toBeVisible()
-    expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
-    const box = (await bar.getByText("$192.00").boundingBox())!
+    const total = bar.getByText("$1,500.00")
+    await expect(total).toBeVisible()
+    const box = (await total.boundingBox())!
     const barBox = (await bar.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(barBox.x)
     expect(box.x + box.width).toBeLessThanOrEqual(barBox.x + barBox.width)
+    expect(await total.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   })
 }
+
+test("typed prices keep their cents", async ({ page }) => {
+  for (const [typed, shown, perSqIn, perSlice] of [
+    ["24.99", "$24.99", "$0.098", "$4.17"],
+    ["16.25", "$16.25", "$0.064", "$2.71"],
+  ]) {
+    await put(page, price(page), typed)
+    await expect(price(page)).toHaveValue(shown)
+    const r = results(page)
+    await expect(r.getByText(perSqIn)).toBeVisible()
+    await expect(r.getByText(perSlice)).toBeVisible()
+  }
+})

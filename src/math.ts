@@ -42,9 +42,13 @@ export function totals({ size, price, count, slices }: Order): Totals {
 export type Field = keyof Order
 export type Draft = { [K in Field]: number | null }
 
+/**
+ * The number fields snap what's typed to the step, so the step is the finest value each takes:
+ * any cent for a price, and whole inches, pizzas and slices.
+ */
 export const LIMITS: Record<Field, { min: number; max: number; step: number }> = {
   size: { min: 4, max: 36, step: 1 },
-  price: { min: 0, max: 9999, step: 0.5 },
+  price: { min: 0, max: 9999, step: 0.01 },
   count: { min: 1, max: 50, step: 1 },
   slices: { min: 1, max: 32, step: 1 },
 }

@@ -232,7 +232,6 @@ export function App() {
                 value={size()}
                 onValueChange={(v) => setSize(v)}
                 {...LIMITS.size}
-                smallStep={0.5}
               >
                 <NumberInputGroup class="ctl">
                   <NumberInputDecrement class="step" aria-label="One inch smaller">
@@ -276,7 +275,7 @@ export function App() {
                 value={price()}
                 onValueChange={(v) => setPrice(v)}
                 {...LIMITS.price}
-                smallStep={0.01}
+                largeStep={1}
                 format={{ style: "currency", currency: "USD" }}
               >
                 <NumberInputGroup class="ctl">
