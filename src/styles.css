@@ -7,18 +7,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Fredoka";
-  src: url("./fonts/fredoka-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Baloo 2";
-  src: url("./fonts/baloo-2-latin-800-normal.woff2") format("woff2");
-  font-weight: 800;
-  font-display: swap;
-}
-@font-face {
   font-family: "Nunito";
   src: url("./fonts/nunito-latin-wght-normal.woff2") format("woff2");
   font-weight: 200 1000;
@@ -109,9 +97,8 @@ svg line {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px;
-  background: var(--cream);
-  border-bottom: 3px solid var(--ink);
+  padding: max(10px, env(safe-area-inset-top)) max(var(--pad), calc((100vw - 1240px) / 2 + 14px)) 10px;
+  background: var(--ink);
 }
 .title {
   margin: 0;
@@ -132,12 +119,11 @@ svg line {
 }
 .brand span {
   white-space: nowrap;
-  font: 400 30px/1 var(--display);
-  letter-spacing: 0.02em;
-  color: var(--red);
-  -webkit-text-stroke: 1.5px var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 3px 3px 0 var(--ink);
+  font: 900 26px/1 var(--body);
+  color: var(--cream);
+}
+.brand:focus-visible {
+  outline-color: var(--cheese);
 }
 .install {
   min-height: 40px;
@@ -505,16 +491,13 @@ form {
 .saved h2 {
   margin: 0 0 12px;
   font: 400 28px var(--display);
-  color: var(--red);
-  -webkit-text-stroke: 1px var(--ink);
-  paint-order: stroke fill;
+  color: var(--red-dark);
 }
 .saved .n {
   padding: 0 9px;
   vertical-align: middle;
   font: 400 18px var(--display);
   color: var(--ink);
-  -webkit-text-stroke: 0;
   background: var(--cheese);
   border: 2px solid var(--ink);
   border-radius: 99px;
@@ -848,65 +831,3 @@ form {
   }
 }
 
-/* ---------- header options (review) ---------- */
-[data-head] .top {
-  min-height: 0;
-}
-[data-head] .brand span {
-  -webkit-text-stroke: 0;
-  text-shadow: none;
-  letter-spacing: 0;
-}
-[data-head="ink"] .top {
-  background: var(--ink);
-  border-bottom: 0;
-}
-[data-head="ink"] .brand span {
-  font: 900 26px/1 var(--body);
-  color: var(--cream);
-}
-[data-head="ink"] .brand {
-  outline-color: var(--cheese);
-}
-[data-head="sign"] .top {
-  padding-bottom: 0;
-  background: none;
-  border-bottom: 0;
-}
-[data-head="sign"] .brand {
-  padding: 6px 16px 6px 10px;
-  background: var(--red-dark);
-  border: 3px solid var(--ink);
-  border-radius: 99px;
-}
-[data-head="sign"] .brand span {
-  font: 600 25px/1 Fredoka, var(--body);
-  color: var(--cream);
-}
-[data-head="sign"] .logo {
-  width: 30px;
-  height: 30px;
-}
-[data-head="card"] .top {
-  padding: 0;
-  background: none;
-  border-bottom: 0;
-}
-[data-head="card"] .table .title {
-  margin: 4px 6px 2px;
-}
-[data-head="card"] .table .brand span {
-  font: 800 24px/1 "Baloo 2", var(--body);
-  color: var(--red-dark);
-}
-[data-head="card"] .table .logo {
-  width: 28px;
-  height: 28px;
-}
-[data-head] .top {
-  padding-inline: max(var(--pad), calc((100vw - 1240px) / 2 + 14px));
-}
-[data-head] .saved h2 {
-  color: var(--red-dark);
-  -webkit-text-stroke: 0;
-}

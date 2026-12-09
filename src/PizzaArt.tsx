@@ -4,16 +4,13 @@ import { backOut } from "./motion"
 import { type Topping, crustOf, fits, saucePath, sauceOf, slicesUnder, toppings } from "./toppings"
 
 const INK = "#2a1610"
-const GROOVE = "#e09b1c"
-
-/** How a cut pizza shows its slices. */
-export type Cuts = "parted" | "scored" | "lifted"
+/** The cut face of a slice, a shade darker than the cheese. */
+const CUT_FACE = "#e09b1c"
 
 type Props = {
   /** Diameter in inches. */
   size: number
   slices: number
-  cuts?: Cuts
   /** How far the slices have come apart after a cut, 0 to 1. */
   part?: number
   /** How far the knife has run, 0 to 1. */
@@ -59,25 +56,12 @@ export function PizzaArt(props: Props) {
         tops: all.filter((t) => slicesUnder(t, n).includes(k)),
         from: a0,
         to: a1,
-        lifted: n > 1 && k === Math.floor(0.375 * n) % n,
       }
     })
   })
 
-  const cuts = () => props.cuts ?? "scored"
-  const offset = (w: { lifted: boolean; n: number }) => {
-    if (w.n === 1) return 0
-    const p = backOut(props.part ?? 1)
-    if (cuts() === "parted") return props.size * 0.022 * p
-    if (cuts() === "lifted" && w.lifted) return (crust() + 0.55) * p
-    return 0
-  }
-  /** A lifted slice and the gap it leaves get an outline; every other cut is a groove in the cheese. */
-  const inked = (w: { k: number; n: number; lifted: boolean }, side: -1 | 1) => {
-    if (cuts() !== "lifted" || (props.part ?? 1) < 0.05) return false
-    const other = (((w.k + side) % w.n) + w.n) % w.n
-    return w.lifted || other === Math.floor(0.375 * w.n) % w.n
-  }
+  /** Slices pull a little apart once they're cut. */
+  const offset = (n: number) => (n === 1 ? 0 : props.size * 0.022 * backOut(props.part ?? 1))
   const edge = (a: number) => `M0 0L${(r() * Math.sin(a)).toFixed(3)} ${(-r() * Math.cos(a)).toFixed(3)}`
 
   const specks = createMemo(() => SPECKS.slice(0, Math.round((Math.PI * props.size) / 0.9)))
@@ -103,7 +87,7 @@ export function PizzaArt(props: Props) {
       </defs>
       <For each={wedges()}>
         {(w) => (
-          <g transform={`translate(${(w.dx * offset(w)).toFixed(3)} ${(w.dy * offset(w)).toFixed(3)})`}>
+          <g transform={`translate(${(w.dx * offset(w.n)).toFixed(3)} ${(w.dy * offset(w.n)).toFixed(3)})`}>
             <g clip-path={w.clip ? `url(#${id}-${w.n}-${w.k})` : undefined}>
               <circle cx={0.35 * ink()} cy={0.45 * ink()} r={r() + 0.05} fill={INK} />
               <circle r={r()} fill="#f0a94c" stroke={INK} stroke-width={0.3 * ink()} />
@@ -132,16 +116,7 @@ export function PizzaArt(props: Props) {
                 )}
               </For>
               <Show when={w.n > 1}>
-                <For each={[w.from, w.to]}>
-                  {(a, i) => (
-                    <path
-                      d={edge(a)}
-                      fill="none"
-                      stroke={inked(w, i() === 0 ? -1 : 1) ? INK : GROOVE}
-                      stroke-width={(inked(w, i() === 0 ? -1 : 1) ? 0.34 : 0.14) * ink()}
-                    />
-                  )}
-                </For>
+                <path d={`${edge(w.from)}${edge(w.to)}`} fill="none" stroke={CUT_FACE} stroke-width={0.14 * ink()} />
               </Show>
             </g>
           </g>

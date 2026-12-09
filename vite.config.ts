@@ -16,7 +16,7 @@ export default defineConfig({
         start_url: "./",
         scope: "./",
         display: "standalone",
-        theme_color: "#d6392b",
+        theme_color: "#2a1610",
         background_color: "#fff6e4",
         lang: "en",
         icons: [

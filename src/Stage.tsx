@@ -3,7 +3,6 @@
 // the slices runs a knife through it and pulls the slices apart.
 import { For, Show, createEffect, createMemo, createSignal, onSettled } from "solid-js"
 import { PizzaArt } from "./PizzaArt"
-import { CUTS } from "./options"
 import { Spring, backOut, easeOut, kick, onFrame, reduced } from "./motion"
 import { type Topping, fits, toppings } from "./toppings"
 
@@ -183,7 +182,6 @@ export function Stage(props: Props) {
                 <PizzaArt
                   size={size()}
                   slices={cutState().n}
-                  cuts={CUTS}
                   part={cutState().part}
                   knife={cutState().knife}
                   streak={cutState().streak}
