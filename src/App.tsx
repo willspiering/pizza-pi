@@ -109,7 +109,7 @@ export function App() {
     const id = editing() ?? crypto.randomUUID()
     const b: Build = { id, name: name().trim() || defaultName(o), ...o }
     setBuilds((list) => (list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? b : x)) : [...list, b]))
-    toast(editing() ? `Updated ${b.name}` : `Saved ${b.name}`)
+    toast(editing() ? `Updated ${b.name}` : `Saved ${b.name}`, { duration: 2200 })
     setEditing(null)
     setName("")
     setFlash(id)
@@ -135,6 +135,7 @@ export function App() {
     setBuilds((list) => list.filter((x) => x.id !== b.id))
     if (editing() === b.id) cancel()
     toast(`Removed ${b.name}`, {
+      duration: 6000,
       action: {
         label: "Undo",
         onAction: () =>
@@ -201,25 +202,25 @@ export function App() {
                   </NumberInputIncrement>
                 </NumberInputGroup>
               </NumberInput>
-              <Slider
-                class="range"
-                value={Math.min(30, Math.max(6, stageSize()))}
-                onValueChange={(v) => setSize(v as number)}
-                min={6}
-                max={30}
-                step={1}
-              >
-                <SliderControl class="range-control">
-                  <SliderTrack class="range-track">
-                    <SliderIndicator class="range-fill" />
-                    <SliderThumb class="range-thumb" aria-label="Size in inches" />
-                  </SliderTrack>
-                </SliderControl>
-              </Slider>
               <FieldError match={gap() === "size"} class="callout">
                 {MISSING.size}
               </FieldError>
             </Field>
+            <Slider
+              class="range"
+              value={Math.min(30, Math.max(6, stageSize()))}
+              onValueChange={(v) => setSize(v as number)}
+              min={6}
+              max={30}
+              step={1}
+            >
+              <SliderControl class="range-control">
+                <SliderTrack class="range-track">
+                  <SliderIndicator class="range-fill" />
+                  <SliderThumb class="range-thumb" aria-label="Size in inches" />
+                </SliderTrack>
+              </SliderControl>
+            </Slider>
 
             <Field class="f price" invalid={gap() === "price" ? true : undefined}>
               <FieldLabel>
@@ -285,19 +286,19 @@ export function App() {
                   </NumberInputIncrement>
                 </NumberInputGroup>
               </NumberInput>
-              <SegmentedControl
-                class="chips"
-                aria-label="Common slice counts"
-                value={SLICE_PICKS.includes(String(slices())) ? String(slices()) : null}
-                onValueChange={(v) => v && setSlices(Number(v))}
-              >
-                <SegmentedControlIndicator class="chip-on" />
-                <For each={SLICE_PICKS}>{(n) => <SegmentedControlItem value={n}>{n}</SegmentedControlItem>}</For>
-              </SegmentedControl>
               <FieldError match={gap() === "slices"} class="callout">
                 {MISSING.slices}
               </FieldError>
             </Field>
+            <SegmentedControl
+              class="chips"
+              aria-label="Common slice counts"
+              value={SLICE_PICKS.includes(String(slices())) ? String(slices()) : null}
+              onValueChange={(v) => v && setSlices(Number(v))}
+            >
+              <SegmentedControlIndicator class="chip-on" />
+              <For each={SLICE_PICKS}>{(n) => <SegmentedControlItem value={n}>{n}</SegmentedControlItem>}</For>
+            </SegmentedControl>
 
             <div class="results" aria-live="polite">
               <Show

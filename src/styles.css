@@ -217,8 +217,14 @@ form {
   align-content: start;
 }
 .f.size,
-.f.slices {
+.f.slices,
+.range,
+.chips {
   grid-column: 1 / -1;
+}
+.range,
+.chips {
+  margin-top: -6px;
 }
 .f [data-slot="field-label"] {
   font: 400 19px var(--display);
