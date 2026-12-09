@@ -11,8 +11,7 @@ import {
 } from "@ui-sdk/solid/number-input"
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/solid/segmented-control"
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/solid/slider"
-import { Toast, ToastAction, ToastRegion, ToastTitle, toast } from "@ui-sdk/solid/toast"
-import { For, Show, createEffect, createMemo, createSignal } from "solid-js"
+import { For, Show, createEffect, createMemo, createSignal, flush, lazy, onSettled } from "solid-js"
 import type { JSX } from "@solidjs/web"
 import { Logo } from "./Logo"
 import { PizzaArt } from "./PizzaArt"
@@ -30,10 +29,12 @@ import {
   overBest,
   totals,
 } from "./math"
-import { reduced } from "./motion"
 import { type Build, loadBuilds, loadDraft, saveBuilds, saveDraft } from "./storage"
 
 const SLICE_PICKS = ["4", "6", "8", "12"]
+
+const Toasts = lazy(() => import("./Toasts").then((m) => ({ default: m.Toasts })))
+type ToastOptions = Parameters<typeof import("./Toasts").toast>[1]
 
 const Minus = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -64,6 +65,32 @@ export function App() {
     slices: createNumberInputController(),
   }
   const nameInput = createInputController()
+
+  const [toasting, setToasting] = createSignal(false)
+  const notify = (title: string, options?: ToastOptions) => {
+    setToasting(true)
+    void import("./Toasts").then((m) => m.toast(title, options))
+  }
+
+  // The pizza and the results bar stick to the screen on a phone. Their heights become the
+  // page's scroll padding, so a focused field never scrolls in under them.
+  let table: HTMLElement | undefined
+  let bar: HTMLElement | undefined
+  onSettled(() => {
+    const root = document.documentElement
+    const measure = () => {
+      root.style.setProperty("--stuck-top", `${table?.offsetHeight ?? 0}px`)
+      root.style.setProperty("--stuck-bottom", `${bar?.offsetHeight ?? 0}px`)
+    }
+    const ro = new ResizeObserver(measure)
+    if (table) ro.observe(table)
+    if (bar) ro.observe(bar)
+    measure()
+    return () => ro.disconnect()
+  })
+
+  const editButtons = new Map<string, HTMLButtonElement>()
+  let savedHeading: HTMLHeadingElement | undefined
 
   const draft = createMemo<Draft>(() => ({ size: size(), price: price(), count: count(), slices: slices() }))
   const gap = createMemo(() => missing(draft()))
@@ -109,7 +136,7 @@ export function App() {
     const id = editing() ?? crypto.randomUUID()
     const b: Build = { id, name: name().trim() || defaultName(o), ...o }
     setBuilds((list) => (list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? b : x)) : [...list, b]))
-    toast(editing() ? `Updated ${b.name}` : `Saved ${b.name}`, { duration: 2200 })
+    notify(editing() ? `Updated ${b.name}` : `Saved ${b.name}`, { duration: 2200 })
     setEditing(null)
     setName("")
     setFlash(id)
@@ -122,7 +149,8 @@ export function App() {
     setSlices(b.slices)
     setName(b.name)
     setEditing(b.id)
-    window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" })
+    flush()
+    controllers.size.focus()
   }
 
   const cancel = () => {
@@ -132,9 +160,16 @@ export function App() {
 
   const remove = (b: Build) => {
     const at = builds().findIndex((x) => x.id === b.id)
+    const order = ranked().map((row) => row.b.id)
+    const i = order.indexOf(b.id)
+    const next = order[i + 1] ?? order[i - 1]
     setBuilds((list) => list.filter((x) => x.id !== b.id))
     if (editing() === b.id) cancel()
-    toast(`Removed ${b.name}`, {
+    flush()
+    // Focus would fall to the page with the row gone: keep it in the list.
+    const target = next ? editButtons.get(next) : savedHeading
+    target?.focus()
+    notify(`Removed ${b.name}`, {
       duration: 6000,
       action: {
         label: "Undo",
@@ -171,7 +206,7 @@ export function App() {
       </header>
 
       <main class="app">
-        <section class="table" aria-label="Your pizza">
+        <section class="table" aria-label="Your pizza" ref={(el) => (table = el)}>
           <Stage size={stageSize()} count={stageCount()} slices={stageSlices()} label={caption()} />
           <p class="cap" aria-hidden="true">
             {caption()}
@@ -300,7 +335,10 @@ export function App() {
               <For each={SLICE_PICKS}>{(n) => <SegmentedControlItem value={n}>{n}</SegmentedControlItem>}</For>
             </SegmentedControl>
 
-            <div class="results" aria-live="polite">
+            <p class="vh" aria-live="polite">
+              {result() ? `${money(result()!.perSqIn, 3)} per square inch` : MISSING[gap()!]}
+            </p>
+            <div class="results" role="group" aria-label="Results" ref={(el) => (bar = el)}>
               <Show
                 when={result()}
                 fallback={
@@ -374,7 +412,7 @@ export function App() {
         </section>
 
         <section class="saved" aria-labelledby="saved-h">
-          <h2 id="saved-h">
+          <h2 id="saved-h" tabindex="-1" ref={(el) => (savedHeading = el)}>
             Saved pizzas <span class="n">{builds().length}</span>
           </h2>
           <Show when={ranked().length} fallback={<p class="empty">Save your pizza builds here</p>}>
@@ -409,7 +447,14 @@ export function App() {
                       <small>{money(row().t.perSlice)} a slice</small>
                     </div>
                     <div class="acts">
-                      <Button class="edit" aria-label={`Edit ${row().b.name}`} onClick={() => edit(row().b)}>
+                      <Button
+                        class="edit"
+                        aria-label={`Edit ${row().b.name}`}
+                        ref={(el: HTMLButtonElement) => {
+                          editButtons.set(row().b.id, el)
+                        }}
+                        onClick={() => edit(row().b)}
+                      >
                         Edit
                       </Button>
                       <Button
@@ -431,16 +476,9 @@ export function App() {
         </section>
       </main>
 
-      <ToastRegion class="toasts" side="bottom" align="center">
-        {(item) => (
-          <Toast class="toast">
-            <ToastTitle />
-            <Show when={item.action}>
-              <ToastAction class="toast-action" />
-            </Show>
-          </Toast>
-        )}
-      </ToastRegion>
+      <Show when={toasting()}>
+        <Toasts />
+      </Show>
     </>
   )
 }

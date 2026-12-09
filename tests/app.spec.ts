@@ -3,7 +3,7 @@ import { type Page, expect, test } from "@playwright/test"
 
 const size = (p: Page) => p.getByRole("textbox", { name: "Size", exact: true })
 const price = (p: Page) => p.getByRole("textbox", { name: /^Price/ })
-const results = (p: Page) => p.getByRole("region", { name: "Pizza details" })
+const results = (p: Page) => p.getByRole("group", { name: "Results" })
 
 async function put(_: Page, field: ReturnType<typeof size>, v: number | string) {
   await field.fill(String(v))
@@ -112,5 +112,69 @@ test.describe("reduced motion", () => {
     await page.getByRole("radio", { name: "4" }).click()
     await expect(page.getByRole("img", { name: "One 10-inch pizza, 4 slices" })).toBeVisible()
     await expect(page.getByText("10″")).toBeVisible({ timeout: 100 })
+  })
+})
+
+test.describe("focus", () => {
+  test.use({ viewport: { width: 390, height: 480 } })
+
+  test("every focused control stays clear of the sticky pizza and results bar", async ({ page }) => {
+    await put(page, price(page), 16)
+    await page.getByLabel("Name").fill("Large")
+    await page.getByRole("button", { name: "Save" }).click()
+    await page.evaluate(() => {
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      window.scrollTo(0, 0)
+    })
+    const seen: string[] = []
+    for (let i = 0; i < 16; i++) {
+      await page.keyboard.press("Tab")
+      const r = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement
+        const stuck = [...document.querySelectorAll('[aria-label="Your pizza"], [aria-label="Results"]')]
+        if (!el || el === document.body || stuck.some((s) => s.contains(el))) return null
+        const b = el.getBoundingClientRect()
+        const name = el.getAttribute("aria-label") || el.textContent?.trim() || el.id
+        const points = [
+          [b.left + b.width / 2, b.top + b.height / 2],
+          [b.left + 2, b.top + 2],
+          [b.right - 2, b.top + 2],
+          [b.left + 2, b.bottom - 2],
+          [b.right - 2, b.bottom - 2],
+        ]
+        const covered = points.some(([x, y]) => {
+          const hit = document.elementFromPoint(x, y)
+          return !hit || stuck.some((s) => s.contains(hit))
+        })
+        return { name, covered, inView: b.top >= 0 && b.bottom <= innerHeight }
+      })
+      if (!r) continue
+      seen.push(r.name)
+      expect(r, `focused ${r.name}`).toMatchObject({ covered: false, inView: true })
+    }
+    expect(seen.length).toBeGreaterThan(6)
+  })
+
+  test("Edit moves focus to the form", async ({ page }) => {
+    await put(page, price(page), 16)
+    await page.getByLabel("Name").fill("Large")
+    await page.getByRole("button", { name: "Save" }).click()
+    await page.getByRole("button", { name: "Edit Large" }).click()
+    await expect(size(page)).toBeFocused()
+  })
+
+  test("Remove keeps focus in the list", async ({ page }) => {
+    for (const [s, p] of [
+      [18, 16],
+      [12, 14],
+    ]) {
+      await put(page, size(page), s)
+      await put(page, price(page), p)
+      await page.getByRole("button", { name: "Save" }).click()
+    }
+    await page.getByRole("button", { name: "Remove 18-inch" }).click()
+    await expect(page.getByRole("button", { name: "Edit 12-inch" })).toBeFocused()
+    await page.getByRole("button", { name: "Remove 12-inch" }).click()
+    await expect(page.getByRole("heading", { name: /Saved pizzas/ })).toBeFocused()
   })
 })

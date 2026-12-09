@@ -693,6 +693,10 @@ form {
 
 /* ---------- phone, upright ---------- */
 @media (max-width: 899px) and (orientation: portrait), (max-width: 599px) {
+  html {
+    scroll-padding-top: calc(var(--stuck-top, 40svh) + 18px);
+    scroll-padding-bottom: calc(var(--stuck-bottom, 80px) + 18px);
+  }
   .table {
     position: sticky;
     top: 6px;
@@ -761,6 +765,9 @@ form {
   }
 }
 @media (orientation: landscape) and (max-height: 599px) {
+  html {
+    scroll-padding-bottom: calc(var(--stuck-bottom, 60px) + 16px);
+  }
   .top {
     padding-block: 6px;
   }
