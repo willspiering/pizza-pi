@@ -56,6 +56,19 @@ export const MISSING: Record<Field, string> = {
   slices: "How many slices?",
 }
 
+export const TOO_BIG: Record<Field, string> = {
+  size: "Sizes go up to 36 inches",
+  price: "Prices go up to $9,999",
+  count: "Up to 50 pizzas",
+  slices: "Up to 32 slices",
+}
+
+/** What to say about a field that keeps the numbers from adding up. */
+export function problem(d: Draft, k: Field) {
+  const v = d[k]
+  return v != null && Number.isFinite(v) && v > LIMITS[k].max ? TOO_BIG[k] : MISSING[k]
+}
+
 const ORDER: Field[] = ["size", "price", "count", "slices"]
 
 /** The first field that keeps the numbers from adding up, or null when they're all good. */

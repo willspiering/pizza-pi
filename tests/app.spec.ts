@@ -178,3 +178,39 @@ test.describe("focus", () => {
     await expect(page.getByRole("heading", { name: /Saved pizzas/ })).toBeFocused()
   })
 })
+
+test("on a phone, every control is at least 44px to tap", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone rule")
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "pizza-pi:builds",
+      JSON.stringify({ v: 1, builds: [{ id: "a", name: "Large", size: 18, price: 16, count: 1, slices: 8 }] }),
+    ),
+  )
+  await page.reload()
+  await page.getByRole("button", { name: "Remove Large" }).click()
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible()
+  const small: string[] = []
+  for (const role of ["button", "radio", "textbox", "link"] as const) {
+    for (const el of await page.getByRole(role).all()) {
+      const box = await el.boundingBox()
+      if (box && (box.width < 44 || box.height < 44))
+        small.push(`${role} "${await el.getAttribute("aria-label") ?? await el.textContent()}" ${box.width}×${box.height}`)
+    }
+  }
+  expect(small).toEqual([])
+})
+
+test("an old saved pizza over the limits says what the limit is", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.removeItem("pizza-pi:builds")
+    localStorage.setItem(
+      "PizzaList",
+      JSON.stringify([{ id: "big", size: 40, unitPrice: 30, numberOfPizzas: 1, slices: 8 }]),
+    )
+  })
+  await page.reload()
+  await page.getByRole("button", { name: "Edit 40-inch" }).click()
+  await expect(page.getByText("Sizes go up to 36 inches").first()).toBeVisible()
+  await expect(page.getByText("Add a size")).toHaveCount(0)
+})

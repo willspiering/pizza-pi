@@ -21,7 +21,7 @@ import {
   type Draft,
   type Field as Key,
   LIMITS,
-  MISSING,
+  problem,
   complete,
   defaultName,
   missing,
@@ -238,7 +238,7 @@ export function App() {
                 </NumberInputGroup>
               </NumberInput>
               <FieldError match={gap() === "size"} class="callout">
-                {MISSING.size}
+                {problem(draft(), "size")}
               </FieldError>
             </Field>
             <Slider
@@ -274,7 +274,7 @@ export function App() {
                 </NumberInputGroup>
               </NumberInput>
               <FieldError match={gap() === "price"} class="callout">
-                {MISSING.price}
+                {problem(draft(), "price")}
               </FieldError>
             </Field>
 
@@ -297,7 +297,7 @@ export function App() {
                 </NumberInputGroup>
               </NumberInput>
               <FieldError match={gap() === "count"} class="callout">
-                {MISSING.count}
+                {problem(draft(), "count")}
               </FieldError>
             </Field>
 
@@ -322,7 +322,7 @@ export function App() {
                 </NumberInputGroup>
               </NumberInput>
               <FieldError match={gap() === "slices"} class="callout">
-                {MISSING.slices}
+                {problem(draft(), "slices")}
               </FieldError>
             </Field>
             <SegmentedControl
@@ -336,7 +336,7 @@ export function App() {
             </SegmentedControl>
 
             <p class="vh" aria-live="polite">
-              {result() ? `${money(result()!.perSqIn, 3)} per square inch` : MISSING[gap()!]}
+              {result() ? `${money(result()!.perSqIn, 3)} per square inch` : problem(draft(), gap()!)}
             </p>
             <div class="results" role="group" aria-label="Results" ref={(el) => (bar = el)}>
               <Show
@@ -346,7 +346,7 @@ export function App() {
                     <div class="r hero">
                       <span class="k">per square inch</span>
                       <Button class="missing" onClick={() => pointTo(gap()!)}>
-                        {MISSING[gap()!]}
+                        {problem(draft(), gap()!)}
                       </Button>
                     </div>
                     <div class="r">

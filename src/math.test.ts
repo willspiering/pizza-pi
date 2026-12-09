@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { areaOf, complete, defaultName, missing, money, overBest, totals } from "./math"
+import { areaOf, complete, defaultName, missing, money, overBest, problem, totals } from "./math"
 
 describe("totals", () => {
   test("one 18-inch pizza for $16", () => {
@@ -88,4 +88,12 @@ test("money", () => {
 test("defaultName", () => {
   expect(defaultName({ size: 18, count: 1 })).toBe("18-inch")
   expect(defaultName({ size: 12, count: 2 })).toBe("2 × 12-inch")
+})
+
+test("a value over the limit says so, instead of asking for one", () => {
+  const d = { size: 40, price: 30, count: 1, slices: 48 }
+  expect(missing(d)).toBe("size")
+  expect(problem(d, "size")).toBe("Sizes go up to 36 inches")
+  expect(problem(d, "slices")).toBe("Up to 32 slices")
+  expect(problem({ ...d, price: null }, "price")).toBe("Add a price")
 })
