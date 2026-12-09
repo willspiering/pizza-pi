@@ -1,79 +1,38 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import { VitePWA } from 'vite-plugin-pwa'
+import solid from "@solidjs/vite-plugin"
+import { VitePWA } from "vite-plugin-pwa"
+import { defineConfig } from "vitest/config"
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    react(),
+    solid(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: "autoUpdate",
+      includeAssets: ["favicon.svg", "favicon.ico", "apple-touch-icon.png"],
       manifest: {
-        short_name: 'Pizza Pi',
-        name: 'Pizza Pi',
-        description: 'Get the most dough for your dough! Calculate price per slice, per square inch and compare your builds to find the best deals.',
+        name: "Pizza Pi",
+        short_name: "Pizza Pi",
+        description:
+          "Get the most dough for your dough! Calculate price per slice, per square inch and compare your builds to find the best deals.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        theme_color: "#2a1610",
+        background_color: "#fff6e4",
+        lang: "en",
         icons: [
-          {
-            src: '/images/icons/icon-72x72.png',
-            sizes: '72x72',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-96x96.png',
-            sizes: '96x96',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-128x128.png',
-            sizes: '128x128',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-144x144.png',
-            sizes: '144x144',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-152x152.png',
-            sizes: '152x152',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-384x384.png',
-            sizes: '384x384',
-            type: 'image/png'
-          },
-          {
-            src: '/images/icons/icon-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          }
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "favicon.svg", sizes: "any", type: "image/svg+xml" },
         ],
-        start_url: '/',
-        display: 'standalone',
-        theme_color: '#337357',
-        background_color: '#171a21',
-        lang: 'en',
-        orientation: 'portrait'
       },
-      // Disable service worker generation for now due to workbox-build terser issue
-      disable: false,
-      strategies: 'injectManifest',
-      srcDir: 'src',
-      filename: 'sw.ts',
-      devOptions: {
-        enabled: true,
-        type: 'module'
-      }
-    })
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest}"],
+        navigateFallback: "index.html",
+      },
+    }),
   ],
-  server: {
-    port: 5173,
-    host: '127.0.0.1'
-  }
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
+  server: { host: "127.0.0.1", port: 5173 },
+  test: { include: ["src/**/*.test.ts"], environment: "node" },
 })

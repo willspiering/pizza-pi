@@ -1,21 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#337357" />
-		<meta
-			name="description"
-			content="Get the most dough for your dough! Calculate price per slice, per square inch and compare your builds to find the best deals."
-		/>
-		<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png" />
-		<link rel="manifest" href="/manifest.json" />
-		<title>Pizza Pi</title>
-	</head>
-	<body>
-		<noscript>You need to enable JavaScript to run this app.</noscript>
-		<div id="root"></div>
-		<script type="module" src="/src/index.tsx"></script>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#2a1610" />
+    <meta
+      name="description"
+      content="Get the most dough for your dough! Calculate price per slice, per square inch and compare your builds to find the best deals."
+    />
+    <title>Pizza Pi</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="app">
+      <noscript>
+        <p class="noscript">
+          Pizza Pi works out what you pay per square inch and per slice, so you can tell which pizza is the better
+          deal. It needs JavaScript to do the math.
+        </p>
+      </noscript>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
