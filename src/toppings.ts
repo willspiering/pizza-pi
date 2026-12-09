@@ -37,6 +37,23 @@ export const fits = (t: Topping, size: number) => t.d + t.r <= sauceOf(size) - 0
 
 function place(R: () => number) {
   const out: Topping[] = []
+  // Every gap is under one cell, so only the 3 × 3 cells around a spot need checking.
+  const CELL = 3.1
+  const SIDE = 16
+  const grid: Topping[][] = Array.from({ length: SIDE * SIDE }, () => [])
+  const at = (x: number, y: number) => [Math.floor(x / CELL) + SIDE / 2, Math.floor(y / CELL) + SIDE / 2]
+  const clear = (x: number, y: number, gap: Partial<Record<Kind, number>>) => {
+    const [cx, cy] = at(x, y)
+    for (let i = cx - 1; i <= cx + 1; i++)
+      for (let j = cy - 1; j <= cy + 1; j++) {
+        if (i < 0 || j < 0 || i >= SIDE || j >= SIDE) continue
+        for (const o of grid[i * SIDE + j]) {
+          const g = gap[o.kind]
+          if (g !== undefined && Math.hypot(o.x - x, o.y - y) <= g) return false
+        }
+      }
+    return true
+  }
   const add = (
     kind: Kind,
     tries: number,
@@ -48,12 +65,9 @@ function place(R: () => number) {
       const [a, d] = n < first.length ? first[n] : [R() * Math.PI * 2, Math.sqrt(R()) * MAX_RADIUS]
       const x = d * Math.sin(a)
       const y = -d * Math.cos(a)
-      const ok = out.every((o) => {
-        const g = gap[o.kind]
-        return g === undefined || Math.hypot(o.x - x, o.y - y) > g
-      })
+      const ok = clear(x, y, gap)
       if (!ok) continue
-      out.push({
+      const t: Topping = {
         i: out.length,
         kind,
         x,
@@ -63,7 +77,10 @@ function place(R: () => number) {
         angle: a,
         rot: R() * 360,
         seed: [R(), R(), R(), R()],
-      })
+      }
+      out.push(t)
+      const [cx, cy] = at(x, y)
+      grid[cx * SIDE + cy].push(t)
     }
   }
   add("brown", 1600, () => 0.28 + R() * 0.22, { brown: 1.9 })
